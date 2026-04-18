@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Matrix Rain Studio — Make It Yours</title>
+  <meta name="description" content="An interactive Matrix Rain art generator. Customize text, colors, speed, and density. Download as wallpaper or share your creation." />
+  <meta property="og:title" content="Matrix Rain Studio" />
+  <meta property="og:description" content="Personalize the Matrix. Make it your own. Share it." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000'/%3E%3Ctext y='75' x='50' text-anchor='middle' font-size='80' fill='%2300ff41' font-family='monospace' font-weight='bold'%3E%E3%82%A2%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- The art canvas — always visible, full screen -->
+  <canvas id="rain-canvas"></canvas>
+
+  <!-- Toggle button — opens the control studio -->
+  <button id="studio-toggle" class="studio-toggle" aria-label="Open Studio">
+    <span class="toggle-icon">⚙</span>
+    <span class="toggle-text">Studio</span>
+  </button>
+
+  <!-- Brand corner -->
+  <a href="https://fotiosmpouris.com" target="_blank" rel="noopener" class="brand-corner">
+    <span class="brand-name">matrix.fotiosmpouris.com</span>
+    <span class="brand-tagline">— a Fotios Mpouris experiment</span>
+  </a>
+
+  <!-- Hint that fades out -->
+  <div id="hint" class="hint">
+    <p>Press <kbd>S</kbd> to open Studio · <kbd>F</kbd> for fullscreen · <kbd>D</kbd> to download · <kbd>?</kbd> for keys</p>
+  </div>
+
+  <!-- Studio Panel -->
+  <aside id="studio" class="studio">
+    <div class="studio-header">
+      <div>
+        <h1>Matrix Rain Studio</h1>
+        <p class="studio-sub">Personalize the rain. Make it yours.</p>
+      </div>
+      <button id="studio-close" class="studio-close" aria-label="Close">×</button>
+    </div>
+
+    <div class="studio-body">
+
+      <!-- Text/Character Set Section -->
+      <section class="control-block">
+        <label class="control-label">Character Set</label>
+        <div class="charset-buttons">
+          <button class="cs-btn active" data-charset="katakana">あ Katakana</button>
+          <button class="cs-btn" data-charset="ascii">&lt;/&gt; Code</button>
+          <button class="cs-btn" data-charset="greek">α Greek</button>
+          <button class="cs-btn" data-charset="binary">01 Binary</button>
+          <button class="cs-btn" data-charset="hex">0xFF Hex</button>
+          <button class="cs-btn" data-charset="custom">✎ Custom</button>
+        </div>
+        <input type="text" id="custom-text" class="custom-text-input" placeholder="Type any text — letters/words will rain..." maxlength="200" />
+      </section>
+
+      <!-- Color Presets -->
+      <section class="control-block">
+        <label class="control-label">Color</label>
+        <div class="color-presets">
+          <button class="color-swatch active" data-color="#00ff41" style="--swatch:#00ff41" title="Classic Green"></button>
+          <button class="color-swatch" data-color="#ffb800" style="--swatch:#ffb800" title="Amber"></button>
+          <button class="color-swatch" data-color="#ff3860" style="--swatch:#ff3860" title="Red Pill"></button>
+          <button class="color-swatch" data-color="#3273ff" style="--swatch:#3273ff" title="Blue Pill"></button>
+          <button class="color-swatch" data-color="#b14eff" style="--swatch:#b14eff" title="Synthwave"></button>
+          <button class="color-swatch" data-color="#00fff0" style="--swatch:#00fff0" title="Cyan"></button>
+          <button class="color-swatch" data-color="#ffffff" style="--swatch:#ffffff" title="Mono"></button>
+          <label class="color-custom" title="Custom Color">
+            <input type="color" id="custom-color" value="#00ff41" />
+            <span>+</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Sliders -->
+      <section class="control-block">
+        <label class="control-label" for="speed">Speed <span class="control-value" id="speed-value">50</span></label>
+        <input type="range" id="speed" min="10" max="200" value="50" />
+      </section>
+
+      <section class="control-block">
+        <label class="control-label" for="density">Density <span class="control-value" id="density-value">20</span></label>
+        <input type="range" id="density" min="8" max="40" value="20" />
+      </section>
+
+      <section class="control-block">
+        <label class="control-label" for="glow">Glow <span class="control-value" id="glow-value">8</span></label>
+        <input type="range" id="glow" min="0" max="30" value="8" />
+      </section>
+
+      <section class="control-block">
+        <label class="control-label" for="trail">Trail Length <span class="control-value" id="trail-value">5</span></label>
+        <input type="range" id="trail" min="1" max="20" value="5" />
+      </section>
+
+      <!-- Toggles -->
+      <section class="control-block">
+        <label class="checkbox-row">
+          <input type="checkbox" id="bright-head" checked />
+          <span>Bright lead character</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="random-bold" />
+          <span>Random bold drops</span>
+        </label>
+      </section>
+
+      <!-- Actions -->
+      <section class="control-block actions">
+        <button id="action-fullscreen" class="action-btn">⛶ Fullscreen</button>
+        <button id="action-download" class="action-btn">⬇ Download PNG</button>
+        <button id="action-share" class="action-btn">↗ Copy Share URL</button>
+        <button id="action-reset" class="action-btn ghost">↺ Reset to default</button>
+      </section>
+
+      <footer class="studio-footer">
+        <p>Built by <a href="https://fotiosmpouris.com" target="_blank" rel="noopener">Fotios Mpouris</a></p>
+        <p class="footer-meta">Matrix Rain Studio · No tracking · No backend · Pure canvas + JS</p>
+      </footer>
+    </div>
+  </aside>
+
+  <!-- Toast notifications -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
